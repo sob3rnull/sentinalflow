@@ -1,4 +1,47 @@
-# SentinelFlow SOC
+# SentinelFlow | Security incident triage demo
+
+What happens between a suspicious login and a decision to contain it? SentinelFlow is a local SOC workflow demo that correlates events, explains an incident’s risk and records the response decision.
+
+## Follow one incident
+
+1. Open the local dashboard and inspect the seeded login scenario.
+2. Open its incident to review the underlying events, severity and proposed playbook.
+3. Use the demo analyst roles to review the decision and inspect its audit trail. Containment records represent simulated actions in SQLite.
+
+## Run locally
+
+From the repository root on Windows, with Python installed:
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1
+~~~
+
+Open [the dashboard](http://127.0.0.1:8000/) or [the API documentation](http://127.0.0.1:8000/docs). The default configuration seeds demonstration events. See [.env.example](.env.example) for configuration and [the architecture reference](ARCHITECTURE.md) for endpoints and storage.
+
+## How it fits together
+
+The FastAPI service accepts normalized events. The detection module groups related activity, scores the incident and drafts a playbook. The API checks the actor’s role when processing response decisions. The browser dashboard reads the resulting incident and action history.
+
+- [Detection and playbooks](app/detection.py)
+- [API and workflow](app/main.py)
+- [SQLite storage](app/database.py)
+- [Labeled benchmark cases](evaluation/benchmark.csv)
+
+## Verification and limits
+
+~~~powershell
+.\.venv\Scripts\python -m pytest -q
+~~~
+
+Tests cover duplicate ingestion, role permissions, simulated response, manager review and fallback to cached MITRE data. The benchmark is a set of labeled demonstration scenarios. Field detection performance and production identity controls require separate validation. Keep the demo on loopback with synthetic events. A useful next artifact is one annotated incident showing the source events, score explanation and final decision.
+
+Project repository maintained under [sob3rnull](https://github.com/sob3rnull/sentinalflow).
+
+---
+
+## Detailed project reference
 
 SentinelFlow is a working, single-service Security Operations Center (SOC) and SOAR
 (Security Orchestration, Automation and Response) demonstration platform. It ingests
